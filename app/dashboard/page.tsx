@@ -46,9 +46,22 @@ export default function Dashboard() {
       <p className="eyebrow">Seller workspace</p>
       <h1 className="mt-2 text-2xl font-black tracking-tight">Your shop, your business.</h1>
       <p className="mt-2 text-sm leading-relaxed text-white/55">Manage products, keep your live updated, and follow incoming orders.</p>
-      <div className="mt-5 flex items-center gap-2">
-        <span className={`h-2.5 w-2.5 rounded-full ${shop?.is_live ? "animate-pulse bg-pink-400" : "bg-white/25"}`} />
-        <span className="text-xs font-semibold text-white/70">{shop?.is_live ? "Your shop is live" : "Your shop is currently offline"}</span>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-2">
+          <span className={`h-2.5 w-2.5 rounded-full ${shop?.is_live ? "animate-pulse bg-pink-400" : "bg-white/25"}`} />
+          <span className="text-xs font-semibold text-white/70">{shop?.is_live ? "Your shop is live" : "Your shop is currently offline"}</span>
+        </div>
+        {shop?.id && shop?.slug && (
+          <a
+            href={`/s/${shop.slug}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-2 rounded-full border border-pink-300/25 bg-gradient-to-r from-violet-500/25 to-pink-500/20 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-purple-950/20 backdrop-blur-xl transition duration-300 hover:-translate-y-0.5 hover:border-pink-300/50 hover:from-violet-500/40 hover:to-pink-500/35 hover:shadow-pink-950/30 active:translate-y-0"
+          >
+            <span>{shop.is_live ? "See my live" : "See my shop"}</span>
+            <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-0.5">↗</span>
+          </a>
+        )}
       </div>
     </section>
     <section className="grid grid-cols-3 gap-2">
