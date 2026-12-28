@@ -57,7 +57,7 @@ export default function Dashboard() {
       const stored = await uploadVideo(uid, shop.id, file);
       setVideoStage("Saving video to your library");
       const { error } = await supabase.from("mls_videos").insert({
-        shop_id: shop.id, title: file.name.replace(/\\.[^.]+$/, "").slice(0, 100),
+        shop_id: shop.id, title: file.name.replace(/\.[^.]+$/, "").slice(0, 100),
         storage_path: stored.path, public_url: stored.url, duration_seconds: Math.round(duration),
       });
       if (error) {
