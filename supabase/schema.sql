@@ -82,15 +82,35 @@ drop policy if exists "mls videos owner delete" on public.mls_videos;
 create policy "mls videos owner delete" on public.mls_videos for delete to authenticated
   using (exists (select 1 from public.mls_shops s where s.id=shop_id and s.owner_id=auth.uid()));
 
+-- Enforce the five-video quota per client account (shop owner), not just per row/session.
+-- This remains account-scoped even if an account is later allowed to own multiple shops.
 create or replace function public.mls_limit_shop_videos() returns trigger
-language plpgsql security definer set search_path=public as $$
+language plpgsql security definer set search_path=public as $
+declare
+  v_owner_id uuid;
+  v_video_count integer;
 begin
-  perform pg_advisory_xact_lock(hashtextextended(new.shop_id::text, 0));
-  if (select count(*) from public.mls_videos where shop_id=new.shop_id) >= 5 then
-    raise exception 'A shop can store up to 5 videos. Delete one before uploading another.';
+  select s.owner_id into v_owner_id
+  from public.mls_shops s
+  where s.id = new.shop_id;
+
+  if v_owner_id is null or v_owner_id is distinct from auth.uid() then
+    raise exception 'You can only upload videos to your own client account.';
   end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(v_owner_id::text, 0));
+
+  select count(*) into v_video_count
+  from public.mls_videos v
+  join public.mls_shops s on s.id = v.shop_id
+  where s.owner_id = v_owner_id;
+
+  if v_video_count >= 5 then
+    raise exception 'A client account can store up to 5 videos. Delete one before uploading another.';
+  end if;
+
   return new;
-end $$;
+end $;
 drop trigger if exists mls_video_limit on public.mls_videos;
 create trigger mls_video_limit before insert on public.mls_videos
 for each row execute function public.mls_limit_shop_videos();
