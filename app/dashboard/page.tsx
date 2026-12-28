@@ -166,9 +166,10 @@ export default function Dashboard() {
       </div>
       <div className="space-y-3 rounded-2xl border border-white/10 bg-black/30 p-3">
         <div className="flex items-center justify-between"><div><p className="eyebrow">Seller preview</p><h3 className="font-bold">Live video player</h3></div><span className="text-[10px] text-white/40">Dashboard preview</span></div>
-        {embed(shop.live_url)?.type === "video" ? <video key={shop.live_url} src={shop.live_url} autoPlay={playerSettings.autoplay} muted={!previewAudioEnabled} loop={playerSettings.loop} controls={playerSettings.controls} playsInline onLoadedMetadata={e => { (e.currentTarget as HTMLVideoElement).playbackRate = playerSettings.playbackRate; }} className="aspect-video w-full rounded-xl bg-black object-contain" />
+        {embed(shop.live_url)?.type === "video" ? <>
+          <video key={shop.live_url} src={shop.live_url} autoPlay={playerSettings.autoplay} muted={!previewAudioEnabled} loop={playerSettings.loop} controls={playerSettings.controls} playsInline onLoadedMetadata={e => { (e.currentTarget as HTMLVideoElement).playbackRate = playerSettings.playbackRate; }} className="aspect-video w-full rounded-xl bg-black object-contain" />
           {playerSettings.autoplay && !previewAudioEnabled && <button type="button" onClick={() => setPreviewAudioEnabled(true)} className="w-full rounded-xl border border-pink-300/30 bg-pink-500/15 px-4 py-3 text-sm font-bold text-white hover:bg-pink-500/25">🔊 Enable audio</button>}
-          : embed(shop.live_url)?.type === "iframe" ? <iframe src={embed(shop.live_url)!.src} title="Live video preview" className="aspect-video w-full rounded-xl bg-black" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+        </> : embed(shop.live_url)?.type === "iframe" ? <iframe src={embed(shop.live_url)!.src} title="Live video preview" className="aspect-video w-full rounded-xl bg-black" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
           : <div className="grid aspect-video place-items-center rounded-xl bg-black/60 text-sm text-white/45">Select or paste a video URL to preview</div>}
         <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
           <label className="flex items-center gap-2"><input type="checkbox" checked={playerSettings.autoplay} onChange={e => { setPreviewAudioEnabled(false); setPlayerSettings(s => ({ ...s, autoplay: e.target.checked })); }} /> Auto play</label>
