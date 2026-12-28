@@ -6,12 +6,13 @@ export default function Dashboard() {
   const [uid, setUid] = useState(""), [shop, setShop] = useState<any>(null);
   const [products, setProducts] = useState<any[]>([]), [orders, setOrders] = useState<any[]>([]), [videos, setVideos] = useState<any[]>([]);
   const [videoBusy, setVideoBusy] = useState(false), [videoStage, setVideoStage] = useState("");
-  const [playerSettings, setPlayerSettings] = useState({ autoplay: true, autoAudio: false, loop: true, controls: true, playbackRate: 1 });
+  const [playerSettings, setPlayerSettings] = useState({ autoplay: true, loop: true, controls: true, playbackRate: 1 });
+  const [previewAudioEnabled, setPreviewAudioEnabled] = useState(false);
   const [edit, setEdit] = useState<any>(null), [msg, setMsg] = useState("");
   const load = useCallback(async (id: string) => {
     const { data: s } = await supabase.from("mls_shops").select("*").eq("owner_id", id).maybeSingle();
     setShop(s || { owner_id: id, name: "", slug: "", live_title: "" });
-    if (s?.player_settings) setPlayerSettings({ autoplay: s.player_settings.autoplay ?? true, autoAudio: s.player_settings.autoAudio ?? false, loop: s.player_settings.loop ?? true, controls: s.player_settings.controls ?? true, playbackRate: s.player_settings.playbackRate ?? 1 });
+    if (s?.player_settings) setPlayerSettings({ autoplay: s.player_settings.autoplay ?? true, loop: s.player_settings.loop ?? true, controls: s.player_settings.controls ?? true, playbackRate: s.player_settings.playbackRate ?? 1 });
     if (!s) return;
     const [p, o, v] = await Promise.all([
       supabase.from("mls_products").select("*").eq("shop_id", s.id).eq("archived", false).order("created_at"),
@@ -165,12 +166,13 @@ export default function Dashboard() {
       </div>
       <div className="space-y-3 rounded-2xl border border-white/10 bg-black/30 p-3">
         <div className="flex items-center justify-between"><div><p className="eyebrow">Seller preview</p><h3 className="font-bold">Live video player</h3></div><span className="text-[10px] text-white/40">Dashboard preview</span></div>
-        {embed(shop.live_url)?.type === "video" ? <video key={shop.live_url} src={shop.live_url} autoPlay={playerSettings.autoplay} muted={!playerSettings.autoAudio} loop={playerSettings.loop} controls={playerSettings.controls} playsInline onLoadedMetadata={e => { (e.currentTarget as HTMLVideoElement).playbackRate = playerSettings.playbackRate; }} className="aspect-video w-full rounded-xl bg-black object-contain" />
+        {embed(shop.live_url)?.type === "video" ? <video key={shop.live_url} src={shop.live_url} autoPlay={playerSettings.autoplay} muted={!previewAudioEnabled} loop={playerSettings.loop} controls={playerSettings.controls} playsInline onLoadedMetadata={e => { (e.currentTarget as HTMLVideoElement).playbackRate = playerSettings.playbackRate; }} className="aspect-video w-full rounded-xl bg-black object-contain" />
+          {playerSettings.autoplay && !previewAudioEnabled && <button type="button" onClick={() => setPreviewAudioEnabled(true)} className="w-full rounded-xl border border-pink-300/30 bg-pink-500/15 px-4 py-3 text-sm font-bold text-white hover:bg-pink-500/25">🔊 Enable audio</button>}
           : embed(shop.live_url)?.type === "iframe" ? <iframe src={embed(shop.live_url)!.src} title="Live video preview" className="aspect-video w-full rounded-xl bg-black" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
           : <div className="grid aspect-video place-items-center rounded-xl bg-black/60 text-sm text-white/45">Select or paste a video URL to preview</div>}
         <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
-          <label className="flex items-center gap-2"><input type="checkbox" checked={playerSettings.autoplay} onChange={e => setPlayerSettings(s => ({ ...s, autoplay: e.target.checked }))} /> Auto play</label>
-          <label className="flex items-center gap-2"><input type="checkbox" checked={playerSettings.autoAudio} onChange={e => setPlayerSettings(s => ({ ...s, autoAudio: e.target.checked }))} /> Auto enable audio</label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={playerSettings.autoplay} onChange={e => { setPreviewAudioEnabled(false); setPlayerSettings(s => ({ ...s, autoplay: e.target.checked })); }} /> Auto play</label>
+          
           <label className="flex items-center gap-2"><input type="checkbox" checked={playerSettings.loop} onChange={e => setPlayerSettings(s => ({ ...s, loop: e.target.checked }))} /> Loop video</label>
           <label className="flex items-center gap-2"><input type="checkbox" checked={playerSettings.controls} onChange={e => setPlayerSettings(s => ({ ...s, controls: e.target.checked }))} /> Show controls</label>
         </div>
@@ -180,7 +182,7 @@ export default function Dashboard() {
           </select>
         </label>
         <button className="btn2 w-full" onClick={() => patch({ player_settings: playerSettings })}>Save player settings</button>
-        {playerSettings.autoAudio && <p className="text-[11px] text-amber-200/80">Browsers may block autoplay with sound. Viewers may need to tap Play once before audio starts.</p>}
+        {playerSettings.autoplay && <p className="text-[11px] text-amber-200/80">Autoplay starts muted. Tap “Enable audio” to turn sound on after playback begins.</p>}
         {embed(shop.live_url)?.type === "iframe" && <p className="text-[11px] text-white/40">YouTube and Facebook may override some settings inside their own players.</p>}
       </div>
       <button className="btn" onClick={() => !shop.is_live && !embed(shop.live_url) ? setMsg("Choose an uploaded video or paste a valid YouTube, Facebook, or direct video URL.") : patch({ is_live: !shop.is_live, live_url: shop.live_url, live_title: shop.live_title })}>{shop.is_live ? "Stop live" : "Start live"}</button>
