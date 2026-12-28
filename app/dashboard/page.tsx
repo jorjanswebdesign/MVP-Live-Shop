@@ -12,7 +12,7 @@ export default function Dashboard() {
     if (!s) return;
     const [p, o] = await Promise.all([
       supabase.from("mls_products").select("*").eq("shop_id", s.id).eq("archived", false).order("created_at"),
-      supabase.from("mls_orders").select("*, products(code,name)").eq("shop_id", s.id).order("created_at", { ascending: false })]);
+      supabase.from("mls_orders").select("*, mls_products(code,name)").eq("shop_id", s.id).order("created_at", { ascending: false })]);
     setProducts(p.data || []); setOrders(o.data || []);
   }, []);
   useEffect(() => {
@@ -24,7 +24,7 @@ export default function Dashboard() {
   }, [load]);
   useEffect(() => {
     if (!shop?.id) return;
-    const ch = supabase.channel("mls_orders").on("postgres_changes", { event: "*", schema: "mls-public", table: "mls_orders", filter: `shop_id=eq.${shop.id}` }, () => load(uid)).subscribe();
+    const ch = supabase.channel("mls_orders").on("postgres_changes", { event: "*", schema: "public", table: "mls_orders", filter: `shop_id=eq.${shop.id}` }, () => load(uid)).subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [shop?.id, uid, load]);
   const run = async (q: PromiseLike<any>) => { const { error } = await q; setMsg(error ? error.message : "Saved"); if (!error) await load(uid); return !error; };
@@ -77,7 +77,7 @@ export default function Dashboard() {
     <section className="card space-y-3"><h2 className="font-bold">Orders</h2>
       {!orders.length && <p className="text-white/60">No orders yet. Share your link and go live.</p>}
       {orders.map(o => <div key={o.id} className="rounded-2xl bg-white/5 p-3">
-        <b>{o.qty}× {o.products?.code} {o.products?.name}</b>
+        <b>{o.qty}× {o.mls_products?.code} {o.mls_products?.name}</b>
         <p>{o.buyer_name}, {o.phone}</p><p>{peso(o.total)}, {o.status}</p>
         <div className="mt-2 flex gap-2">
           <button className="btn2" onClick={() => receipt(o.receipt_path)}>Receipt</button>
