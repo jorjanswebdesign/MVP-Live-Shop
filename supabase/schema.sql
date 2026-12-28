@@ -54,7 +54,7 @@ create policy "mls owner uploads" on storage.objects for insert to authenticated
 create policy "mls buyer uploads receipt" on storage.objects for insert with check (bucket_id='mls-receipts' and exists(select 1 from public.mls_shops s where s.id::text=(storage.foldername(objects.name))[1]));
 create policy "mls owner reads receipt" on storage.objects for select to authenticated using (bucket_id='mls-receipts' and exists(select 1 from public.mls_shops s where s.owner_id=auth.uid() and s.id::text=(storage.foldername(objects.name))[1]));
 
-do $ begin alter publication supabase_realtime add table public.mls_shops; exception when duplicate_object then null; end $;
-do $ begin alter publication supabase_realtime add table public.mls_products; exception when duplicate_object then null; end $;
-do $ begin alter publication supabase_realtime add table public.mls_orders; exception when duplicate_object then null; end $;
-do $ begin alter publication supabase_realtime add table public.mls_messages; exception when duplicate_object then null; end $;
+alter publication supabase_realtime add table public.mls_shops;
+alter publication supabase_realtime add table public.mls_products;
+alter publication supabase_realtime add table public.mls_orders;
+alter publication supabase_realtime add table public.mls_messages;
