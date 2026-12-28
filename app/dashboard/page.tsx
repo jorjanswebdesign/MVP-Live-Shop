@@ -6,6 +6,7 @@ export default function Dashboard() {
   const [uid, setUid] = useState(""), [shop, setShop] = useState<any>(null);
   const [products, setProducts] = useState<any[]>([]), [orders, setOrders] = useState<any[]>([]), [videos, setVideos] = useState<any[]>([]);
   const [videoBusy, setVideoBusy] = useState(false), [videoStage, setVideoStage] = useState("");
+  const [videoLoadError, setVideoLoadError] = useState("");
   const [playerSettings, setPlayerSettings] = useState({ autoplay: true, loop: true, controls: true, playbackRate: 1 });
   const [previewAudioEnabled, setPreviewAudioEnabled] = useState(false);
   const [edit, setEdit] = useState<any>(null), [msg, setMsg] = useState("");
@@ -18,7 +19,9 @@ export default function Dashboard() {
       supabase.from("mls_products").select("*").eq("shop_id", s.id).eq("archived", false).order("created_at"),
       supabase.from("mls_orders").select("*, mls_products(code,name)").eq("shop_id", s.id).order("created_at", { ascending: false }),
       supabase.from("mls_videos").select("*").eq("shop_id", s.id).order("created_at", { ascending: false })]);
-    setProducts(p.data || []); setOrders(o.data || []); setVideos(v.data || []);
+    setProducts(p.data || []); setOrders(o.data || []);
+    if (v.error) setVideoLoadError(v.error.message);
+    else { setVideoLoadError(""); setVideos(v.data || []); }
   }, []);
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((e, session) => {
@@ -139,7 +142,8 @@ export default function Dashboard() {
       {field(shop, setShop, "live_url", "YouTube / Facebook Live URL or direct video link")}
       <p className="text-xs leading-relaxed text-white/50">Preview your selected live video here and configure how it plays on your public shop page.</p>
       <div className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.035] p-3">
-        <div className="flex items-center justify-between gap-2"><div><h3 className="font-bold">Your uploaded videos</h3><p className="text-xs text-white/45">{videos.length} of 5 videos · Up to 10 minutes each</p></div><span className="text-xs text-white/45">50 MB max each</span></div>
+        <div className="flex items-center justify-between gap-2"><div><h3 className="font-bold">Your uploaded videos</h3><p className="text-xs text-white/45">{videoLoadError ? "Could not load your saved video library" : `${videos.length} of 5 videos · Up to 10 minutes each`}</p></div><div className="flex items-center gap-2"><span className="text-xs text-white/45">50 MB max each</span><button type="button" className="btn2" onClick={() => load(uid)}>Refresh</button></div></div>
+        {videoLoadError && <p role="alert" className="rounded-xl border border-amber-300/30 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-100">Your videos may be saved, but the app cannot read the library. Supabase returned: {videoLoadError}. Check that the latest video-library.sql migration and owner-read policy have been applied. Your existing video files have not been deleted by this message.</p>}
         <label className={`btn2 block cursor-pointer text-center transition-all duration-300 ${videoBusy ? "pointer-events-none scale-[0.99] opacity-70" : "hover:-translate-y-0.5"}`}>
           <span className="inline-flex items-center justify-center gap-2">
             {videoBusy && <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-white/25 border-t-pink-300" />}
