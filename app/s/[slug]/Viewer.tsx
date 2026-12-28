@@ -75,12 +75,7 @@ export default function Viewer({ slug }: { slug: string }) {
         {selectedIsLive && <div className="absolute left-3 top-3 inline-flex items-center gap-2 rounded-full border border-red-300/30 bg-red-600/90 px-3 py-1.5 text-xs font-black tracking-wider text-white shadow-lg"><span className="h-2 w-2 animate-pulse rounded-full bg-white" /> LIVE</div>}
         {playerTitle && <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/85 to-transparent px-4 pb-3 pt-10"><p className="truncate text-sm font-bold text-white">{playerTitle}</p></div>}
       </div>
-      <div className="flex flex-wrap items-center gap-3 border-t border-white/10 bg-[#100b18] px-3 py-3">
-        <label className="flex items-center gap-2 text-xs text-white/75"><input type="checkbox" checked={autoPlay} onChange={e => setAutoPlay(e.target.checked)} /> Autoplay</label>
-        <label className="flex items-center gap-2 text-xs text-white/75"><input type="checkbox" checked={loop} onChange={e => setLoop(e.target.checked)} /> Loop</label>
-        <label className="flex items-center gap-2 text-xs text-white/75"><input type="checkbox" checked={muted} onChange={e => setMuted(e.target.checked)} /> Muted</label>
-        <label className="flex items-center gap-2 text-xs text-white/75"><input type="checkbox" checked={controls} onChange={e => setControls(e.target.checked)} /> Controls</label>
-      </div>
+      <div className="border-t border-white/10 bg-[#100b18] px-3 py-2 text-xs text-white/50">Player settings are managed by the seller.</div>
       {src?.type === "iframe" && <p className="bg-[#100b18] px-3 pb-3 text-[11px] text-white/40">Playback settings above apply to uploaded videos. YouTube and Facebook control their own player settings.</p>}
     </section>
 
