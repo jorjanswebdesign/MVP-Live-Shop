@@ -39,10 +39,25 @@ export default function Dashboard() {
     const { data } = await supabase.storage.from("mls-receipts").createSignedUrl(path, 300);
     if (data) location.href = data.signedUrl;
   };
-  if (!shop) return <p className="p-4">Loading…</p>;
-  return (<><Nav /><main className="space-y-4 p-4 pb-20">
-    {msg && <p role="status" className="card">{msg}</p>}
-    <section className="card space-y-3"><h2 className="font-bold">Shop settings</h2>
+  if (!shop) return <><Nav /><main className="p-4"><div className="card animate-pulse text-sm text-white/60">Loading your seller workspace…</div></main></>;
+  return (<><Nav /><main className="space-y-5 px-4 pb-24 pt-3">
+    <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-violet-500/20 via-white/[0.055] to-pink-500/10 p-5 shadow-2xl shadow-purple-950/20 backdrop-blur-2xl">
+      <div className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-pink-500/20 blur-3xl" />
+      <p className="eyebrow">Seller workspace</p>
+      <h1 className="mt-2 text-2xl font-black tracking-tight">Your shop, your business.</h1>
+      <p className="mt-2 text-sm leading-relaxed text-white/55">Manage products, keep your live updated, and follow incoming orders.</p>
+      <div className="mt-5 flex items-center gap-2">
+        <span className={`h-2.5 w-2.5 rounded-full ${shop?.is_live ? "animate-pulse bg-pink-400" : "bg-white/25"}`} />
+        <span className="text-xs font-semibold text-white/70">{shop?.is_live ? "Your shop is live" : "Your shop is currently offline"}</span>
+      </div>
+    </section>
+    <section className="grid grid-cols-3 gap-2">
+      <div className="card !rounded-2xl !p-3"><p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Products</p><p className="mt-1 text-2xl font-black tabular-nums">{products.length}</p></div>
+      <div className="card !rounded-2xl !p-3"><p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Orders</p><p className="mt-1 text-2xl font-black tabular-nums">{orders.length}</p></div>
+      <div className="card !rounded-2xl !p-3"><p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Pending</p><p className="mt-1 text-2xl font-black tabular-nums">{orders.filter(o => o.status === "pending").length}</p></div>
+    </section>
+    {msg && <p role="status" className="card border-pink-300/20 text-sm text-pink-100">{msg}</p>}
+    <section className="card space-y-4"><div><p className="eyebrow">01 · Storefront</p><h2 className="section-title mt-1">Shop settings</h2><p className="mt-1 text-xs text-white/45">Set up the public details customers see.</p></div>
       {field(shop, setShop, "name", "Shop name")}
       {field(shop, setShop, "slug", "Link name (lowercase, numbers, dashes)")}
       <label className="block text-sm">Logo<input type="file" accept="image/*" onChange={file("mls-public", u => setShop((s: any) => ({ ...s, logo_url: u })))} /></label>
@@ -54,14 +69,14 @@ export default function Dashboard() {
       {shop.id && <a className="block text-pink-400" href={`/s/${shop.slug}`}>View my public page</a>}
     </section>
     {shop.id && <>
-    <section className="card space-y-3"><h2 className="font-bold">Live {shop.is_live && "🔴"}</h2>
+    <section className="card space-y-4"><div><p className="eyebrow">02 · Broadcast</p><h2 className="section-title mt-1">Live video</h2></div>
       {field(shop, setShop, "live_title", "Live title")}
       {field(shop, setShop, "live_url", "YouTube / Facebook Live URL or direct video link (MP4)")}
       <p className="text-xs leading-relaxed text-white/50">Paste a YouTube or Facebook Live URL, or a direct video file link (MP4, WebM, or MOV). Hosted videos play muted and loop while your live is on.</p>
       <button className="btn" onClick={() => !shop.is_live && !embed(shop.live_url) ? setMsg("Paste a valid YouTube, Facebook, or direct video URL.") : patch({ is_live: !shop.is_live, live_url: shop.live_url, live_title: shop.live_title })}>{shop.is_live ? "Stop live" : "Start live"}</button>
     </section>
-    <section className="card space-y-3"><h2 className="font-bold">Products</h2>
-      {products.map(p => <div key={p.id} className="flex items-center gap-2">
+    <section className="card space-y-4"><div><p className="eyebrow">03 · Catalog</p><h2 className="section-title mt-1">Products</h2><p className="mt-1 text-xs text-white/45">Add, pin, or update the items you sell.</p></div>
+      {products.map(p => <div key={p.id} className="flex items-center gap-2 rounded-2xl border border-white/[0.06] bg-black/15 p-3 transition hover:border-white/15 hover:bg-white/[0.045]">
         <span className="flex-1">{p.code} {p.name}<br /><small>{peso(p.price)}, {p.stock} left</small></span>
         <button className="btn2" onClick={() => patch({ pinned_product_id: p.id })}>{shop.pinned_product_id === p.id ? "📌" : "Pin"}</button>
         <button className="btn2" onClick={() => setEdit(p)}>Edit</button>
@@ -75,9 +90,9 @@ export default function Dashboard() {
         <button className="btn2 w-full" onClick={() => setEdit(null)}>Cancel</button>
       </div>}
     </section>
-    <section className="card space-y-3"><h2 className="font-bold">Orders</h2>
+    <section className="card space-y-4"><div><p className="eyebrow">04 · Sales</p><h2 className="section-title mt-1">Orders</h2><p className="mt-1 text-xs text-white/45">Review receipts and update payment status.</p></div>
       {!orders.length && <p className="text-white/60">No orders yet. Share your link and go live.</p>}
-      {orders.map(o => <div key={o.id} className="rounded-2xl bg-white/5 p-3">
+      {orders.map(o => <div key={o.id} className="rounded-2xl border border-white/[0.07] bg-black/15 p-3 transition hover:border-white/15">
         <b>{o.qty}× {o.mls_products?.code} {o.mls_products?.name}</b>
         <p>{o.buyer_name}, {o.phone}</p><p>{peso(o.total)}, {o.status}</p>
         <div className="mt-2 flex gap-2">
