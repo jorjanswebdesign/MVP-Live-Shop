@@ -7,8 +7,6 @@ export default function Viewer({ slug }: { slug: string }) {
   const [shop, setShop] = useState<any>(), [products, setProducts] = useState<any[]>([]);
   const [videos, setVideos] = useState<any[]>([]), [playerUrl, setPlayerUrl] = useState("");
   const [playerTitle, setPlayerTitle] = useState("");
-  const [loop, setLoop] = useState(true), [autoPlay, setAutoPlay] = useState(true);
-  const [muted, setMuted] = useState(true), [controls, setControls] = useState(true);
   const [chat, setChat] = useState<any[]>([]), [name, setName] = useState(""), [body, setBody] = useState("");
   const [chatBusy, setChatBusy] = useState(false), [chatError, setChatError] = useState("");
 
@@ -53,7 +51,6 @@ export default function Viewer({ slug }: { slug: string }) {
   const playVideo = (v: any) => {
     setPlayerUrl(v.public_url);
     setPlayerTitle(v.title);
-    setAutoPlay(true);
   };
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
