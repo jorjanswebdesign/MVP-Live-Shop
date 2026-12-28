@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Nav from "@/components/Nav";
 import { supabase, embed, peso } from "@/lib/supabase";
 
@@ -7,6 +7,8 @@ export default function Viewer({ slug }: { slug: string }) {
   const [shop, setShop] = useState<any>(), [products, setProducts] = useState<any[]>([]);
   const [videos, setVideos] = useState<any[]>([]), [playerUrl, setPlayerUrl] = useState("");
   const [playerTitle, setPlayerTitle] = useState("");
+  const [audioEnabled, setAudioEnabled] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const [chat, setChat] = useState<any[]>([]), [name, setName] = useState(""), [body, setBody] = useState("");
   const [chatBusy, setChatBusy] = useState(false), [chatError, setChatError] = useState("");
 
@@ -51,6 +53,7 @@ export default function Viewer({ slug }: { slug: string }) {
   const playVideo = (v: any) => {
     setPlayerUrl(v.public_url);
     setPlayerTitle(v.title);
+    setAudioEnabled(false);
   };
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,13 +69,13 @@ export default function Viewer({ slug }: { slug: string }) {
   return (<><Nav />
     <section className="relative bg-black">
       <div className="relative aspect-video w-full overflow-hidden">
-        {src?.type === "video" ? <video key={src.src} src={src.src} autoPlay={autoPlay} loop={loop} muted={muted} controls={controls} playsInline className="h-full w-full object-contain" />
+        {src?.type === "video" ? <video ref={videoRef} key={src.src} src={src.src} autoPlay={shop.player_settings?.autoplay ?? true} loop={shop.player_settings?.loop ?? true} muted={!audioEnabled} controls={shop.player_settings?.controls ?? true} playsInline onLoadedMetadata={e => { e.currentTarget.playbackRate = shop.player_settings?.playbackRate ?? 1; }} className="h-full w-full object-contain" />
           : src?.type === "iframe" ? <iframe key={src.src} src={src.src} title={playerTitle || "Shop video player"} className="h-full w-full" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
           : <div className="grid h-full place-items-center text-center text-white/60"><div><div className="mb-2 text-4xl">▶</div><p>No video selected</p><p className="mt-1 text-xs text-white/35">Choose a video from the gallery below.</p></div></div>}
         {selectedIsLive && <div className="absolute left-3 top-3 inline-flex items-center gap-2 rounded-full border border-red-300/30 bg-red-600/90 px-3 py-1.5 text-xs font-black tracking-wider text-white shadow-lg"><span className="h-2 w-2 animate-pulse rounded-full bg-white" /> LIVE</div>}
         {playerTitle && <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/85 to-transparent px-4 pb-3 pt-10"><p className="truncate text-sm font-bold text-white">{playerTitle}</p></div>}
       </div>
-      <div className="border-t border-white/10 bg-[#100b18] px-3 py-2 text-xs text-white/50">Player settings are managed by the seller.</div>
+      <div className="border-t border-white/10 bg-[#100b18] px-3 py-3">{src?.type === "video" && !audioEnabled ? <button type="button" onClick={() => { setAudioEnabled(true); void videoRef.current?.play(); }} className="w-full rounded-xl border border-pink-300/30 bg-gradient-to-r from-violet-500/30 to-pink-500/30 px-4 py-3 text-sm font-bold text-white shadow-lg transition hover:brightness-110">🔊 Enable audio</button> : <p className="text-xs text-white/50">Player settings are managed by the seller.</p>}</div>
       {src?.type === "iframe" && <p className="bg-[#100b18] px-3 pb-3 text-[11px] text-white/40">Playback settings above apply to uploaded videos. YouTube and Facebook control their own player settings.</p>}
     </section>
 
