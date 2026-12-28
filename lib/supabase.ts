@@ -1,16 +1,35 @@
 import { createClient } from "@supabase/supabase-js";
 export const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
 export const peso = (n: number) => "₱" + Number(n).toLocaleString("en-PH");
-export function embed(url?: string) {
+
+export type VideoSource =
+  | { type: "iframe"; src: string }
+  | { type: "video"; src: string };
+
+export function embed(url?: string): VideoSource | null {
   if (!url) return null;
+  const value = url.trim();
+  if (!value) return null;
+
+  // Direct hosted video files (including signed URLs with query strings).
+  if (/\.(mp4|webm|mov)(?:[?#]|$)/i.test(value)) {
+    try {
+      const parsed = new URL(value);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return { type: "video", src: value };
+      }
+    } catch {}
+    return null;
+  }
+
   try {
-    const u = new URL(url), h = u.hostname.replace(/^(www|m)\./, "");
-    if (h === "youtu.be" || h === "youtube.com") {
+    const u = new URL(value), h = u.hostname.replace(/^(www|m)\./, "");
+    if (h === "youtu.be" || h === "youtube.com" || h === "youtube-nocookie.com") {
       const id = u.searchParams.get("v") || u.pathname.split("/").filter(Boolean).pop();
-      return `https://www.youtube.com/embed/${id}?playsinline=1`;
+      return id ? { type: "iframe", src: `https://www.youtube.com/embed/${id}?playsinline=1` } : null;
     }
     if (h === "facebook.com" || h === "fb.watch")
-      return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false`;
+      return { type: "iframe", src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(value)}&show_text=false` };
   } catch {}
   return null;
 }
