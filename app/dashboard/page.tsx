@@ -39,7 +39,7 @@ export default function Dashboard() {
     if (videos.length >= 5) { setMsg("You can store up to 5 videos per shop. Delete one before adding another."); return; }
     const mime = ["video/mp4", "video/webm", "video/quicktime"];
     if (!mime.includes(file.type)) { setMsg("Choose an MP4, WebM, or MOV video."); return; }
-    if (file.size > 100 * 1024 * 1024) { setMsg("Each video must be 100 MB or smaller."); return; }
+    if (file.size > 50 * 1024 * 1024) { setMsg("Each video must be 50 MB or smaller."); return; }
     setVideoBusy(true); setMsg("Checking video duration…");
     try {
       const objectUrl = URL.createObjectURL(file);
@@ -133,7 +133,7 @@ export default function Dashboard() {
       {field(shop, setShop, "live_url", "YouTube / Facebook Live URL or direct video link")}
       <p className="text-xs leading-relaxed text-white/50">Use a hosted YouTube/Facebook Live link or a direct video URL. Uploaded videos play muted and loop while your live is on.</p>
       <div className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.035] p-3">
-        <div className="flex items-center justify-between gap-2"><div><h3 className="font-bold">Your uploaded videos</h3><p className="text-xs text-white/45">{videos.length} of 5 videos · Up to 10 minutes each</p></div><span className="text-xs text-white/45">100 MB max each</span></div>
+        <div className="flex items-center justify-between gap-2"><div><h3 className="font-bold">Your uploaded videos</h3><p className="text-xs text-white/45">{videos.length} of 5 videos · Up to 10 minutes each</p></div><span className="text-xs text-white/45">50 MB max each</span></div>
         <label className="btn2 block cursor-pointer text-center">
           {videoBusy ? "Uploading…" : "＋ Upload video"}
           <input className="sr-only" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" disabled={videoBusy || videos.length >= 5} onChange={addVideo} />
