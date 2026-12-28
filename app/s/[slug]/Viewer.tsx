@@ -8,6 +8,7 @@ export default function Viewer({ slug }: { slug: string }) {
   const [playerUrl, setPlayerUrl] = useState("");
   const [playerTitle, setPlayerTitle] = useState("");
   const [audioEnabled, setAudioEnabled] = useState(false);
+  const [selectedProductId, setSelectedProductId] = useState("");
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [chat, setChat] = useState<any[]>([]), [name, setName] = useState(""), [body, setBody] = useState("");
   const [chatBusy, setChatBusy] = useState(false), [chatError, setChatError] = useState("");
@@ -37,9 +38,10 @@ export default function Viewer({ slug }: { slug: string }) {
     return () => { supabase.removeChannel(ch); };
   }, [shop?.id, load]);
 
-  if (shop === undefined) return <p className="p-4">Loading…</p>;
+  if (shop === undefined) return <p className="p-4">Loading shop…</p>;
   if (!shop) return <p className="p-4">Shop not found. Check the link.</p>;
   const pin = products.find(p => p.id === shop.pinned_product_id);
+  const selected = products.find(p => p.id === selectedProductId) || pin || products.find(p => p.is_featured) || products[0];
   const src = embed(playerUrl);
   const selectedIsLive = Boolean(shop.is_live && playerUrl && playerUrl === shop.live_url);
   const link = (p: any) => `/s/${slug}/order/${p.id}`;
@@ -59,37 +61,62 @@ export default function Viewer({ slug }: { slug: string }) {
   };
 
   return (<><Nav />
-    <section className="relative bg-black">
-      <div className="relative aspect-video w-full overflow-hidden">
-        {src?.type === "video" ? <video ref={videoRef} key={src.src} src={src.src} autoPlay={shop.player_settings?.autoplay ?? true} loop={shop.player_settings?.loop ?? true} muted={!audioEnabled} controls={shop.player_settings?.controls ?? true} playsInline onLoadedMetadata={e => { e.currentTarget.playbackRate = shop.player_settings?.playbackRate ?? 1; }} className="h-full w-full object-contain" />
-          : src?.type === "iframe" ? <iframe key={src.src} src={src.src} title={playerTitle || "Shop video player"} className="h-full w-full" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
-          : <div className="grid h-full place-items-center text-center text-white/60"><div><div className="mb-2 text-4xl">▶</div><p>No video selected</p></div></div>}
-        {selectedIsLive && <div className="absolute left-3 top-3 inline-flex items-center gap-2 rounded-full border border-red-300/30 bg-red-600/90 px-3 py-1.5 text-xs font-black tracking-wider text-white shadow-lg"><span className="h-2 w-2 animate-pulse rounded-full bg-white" /> LIVE</div>}
-        {playerTitle && <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/85 to-transparent px-4 pb-3 pt-10"><p className="truncate text-sm font-bold text-white">{playerTitle}</p></div>}
-      </div>
-      <div className="border-t border-white/10 bg-[#100b18] px-3 py-3">{src?.type === "video" && !audioEnabled ? <button type="button" onClick={() => { setAudioEnabled(true); void videoRef.current?.play(); }} className="w-full rounded-xl border border-pink-300/30 bg-gradient-to-r from-violet-500/30 to-pink-500/30 px-4 py-3 text-sm font-bold text-white shadow-lg transition hover:brightness-110">🔊 Enable audio</button> : <p className="text-xs text-white/50">Player settings are managed by the seller.</p>}</div>
-      {src?.type === "iframe" && <p className="bg-[#100b18] px-3 pb-3 text-[11px] text-white/40">Playback settings above apply to uploaded videos. YouTube and Facebook control their own player settings.</p>}
-    </section>
+    <main className="mx-auto max-w-5xl space-y-5 px-3 pb-32 pt-3 sm:px-5">
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          {shop.logo_url ? <img src={shop.logo_url} alt="" className="h-11 w-11 rounded-2xl border border-white/15 object-cover" /> : <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 text-xl font-black">L</div>}
+          <div className="min-w-0"><p className="truncate text-lg font-black tracking-tight">{shop.name}</p><p className="text-[10px] font-bold uppercase tracking-[.2em] text-pink-300">Live Shop</p></div>
+        </div>
+        <button className="btn2 !rounded-full !px-4 !py-2 text-sm" onClick={share}>↗ Share</button>
+      </header>
 
-    <main className="space-y-4 p-4 pb-28">
-      <div className="flex items-center justify-between"><div><h1 className="text-xl font-black">{shop.name}</h1>{shop.is_live && <p className="mt-1 text-xs font-bold text-red-300">● SELLER IS LIVE NOW</p>}</div><button className="btn2" onClick={share}>Share</button></div>
+      <section className="overflow-hidden rounded-[1.8rem] border border-violet-300/25 bg-gradient-to-br from-violet-950/70 via-black to-pink-950/50 shadow-2xl shadow-purple-950/40">
+        <div className="relative aspect-video overflow-hidden bg-black">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,rgba(124,58,237,.28),transparent_65%)]" />
+          {src?.type === "video" ? <video ref={videoRef} key={src.src} src={src.src} autoPlay={shop.player_settings?.autoplay ?? true} loop={shop.player_settings?.loop ?? true} muted={!audioEnabled} controls={shop.player_settings?.controls ?? true} playsInline onLoadedMetadata={e => { e.currentTarget.playbackRate = shop.player_settings?.playbackRate ?? 1; }} className="relative z-[1] h-full w-full object-contain" />
+            : src?.type === "iframe" ? <iframe key={src.src} src={src.src} title={playerTitle || "Shop video player"} className="relative z-[1] h-full w-full" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+            : <div className="relative z-[1] grid h-full place-items-center text-center text-white/60"><div><div className="mb-2 text-4xl">▶</div><p>No video selected</p></div></div>}
+          {selectedIsLive && <div className="absolute left-4 top-4 z-[2] inline-flex items-center gap-2 rounded-full border border-red-300/30 bg-red-600/90 px-3 py-1.5 text-xs font-black tracking-wider text-white shadow-lg"><span className="h-2 w-2 animate-pulse rounded-full bg-white" /> LIVE</div>}
+          {playerTitle && <div className="absolute bottom-0 left-0 right-0 z-[2] bg-gradient-to-t from-black/90 to-transparent px-4 pb-3 pt-12"><p className="truncate text-sm font-bold text-white">{playerTitle}</p></div>}
+        </div>
+        <div className="border-t border-white/10 bg-[#100b18]/95 px-3 py-3">{src?.type === "video" && !audioEnabled ? <button type="button" onClick={() => { setAudioEnabled(true); void videoRef.current?.play(); }} className="w-full rounded-xl border border-pink-300/30 bg-gradient-to-r from-violet-500/30 to-pink-500/30 px-4 py-3 text-sm font-bold text-white shadow-lg transition hover:brightness-110">🔊 Enable audio</button> : <p className="text-center text-xs text-white/50">Watch the seller’s live showcase</p>}</div>
+      </section>
 
-      {pin && <a href={link(pin)} className="card flex gap-3 ring-2 ring-pink-500">
-        {pin.photo_url && <img src={pin.photo_url} alt={pin.name} className="h-24 w-24 rounded-2xl object-cover" />}
-        <div><b>📌 {pin.name}</b><p className="text-sm">Code {pin.code}</p><p className="text-2xl font-black text-pink-400">{peso(pin.price)}</p><p>{pin.stock} left</p></div></a>}
-      <div className="grid grid-cols-2 gap-3">{products.map(p => <a key={p.id} href={link(p)} className="card !p-2">
-        {p.photo_url && <img src={p.photo_url} alt={p.name} className="aspect-square w-full rounded-2xl object-cover" />}
-        <b className="block">{p.code} {p.name}</b><span className="text-pink-400">{peso(p.price)}</span><small className="block">{p.stock ? `${p.stock} left` : "Sold out"}</small></a>)}</div>
-      <section className="card space-y-2"><h2 className="font-bold">Live chat</h2>
-        <div className="flex max-h-64 flex-col-reverse overflow-y-auto"><div>{chat.map(m => <p key={m.id} className="break-words"><b className="text-purple-300">{m.name}</b> {m.body}</p>)}</div></div>
+      <section className="space-y-3">
+        <div className="flex items-end justify-between gap-3"><div><p className="eyebrow">Shop the live</p><h2 className="section-title">Products</h2></div><span className="text-xs text-white/45">{products.length} item{products.length === 1 ? "" : "s"}</span></div>
+        {products.length ? <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-3">
+          {products.map(p => <button type="button" key={p.id} onClick={() => setSelectedProductId(p.id)} className={`relative w-[68%] max-w-[245px] shrink-0 snap-start overflow-hidden rounded-2xl border bg-white/[0.045] p-2 text-left transition sm:w-[32%] ${selected?.id === p.id ? "border-pink-400/80 shadow-lg shadow-pink-950/30 ring-1 ring-pink-400/30" : "border-white/10 hover:border-white/25"}`}>
+            <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-gradient-to-br from-violet-950 to-slate-950">{p.photo_url ? <img src={p.photo_url} alt={p.name} className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-3xl text-white/30">▧</div>}
+              {(p.badge || p.is_featured) && <span className="absolute left-2 top-2 rounded-full bg-gradient-to-r from-violet-600 to-pink-500 px-2 py-1 text-[10px] font-bold">{p.badge || "Best Seller"}</span>}
+              <span className="absolute bottom-2 right-2 rounded-full border border-white/20 bg-black/70 px-2 py-1 text-[10px]">{p.stock > 0 ? `${p.stock} left` : "Sold out"}</span>
+            </div>
+            <b className="mt-2 block truncate text-sm">{p.name}</b><span className="block truncate text-[11px] text-white/50">{p.code}</span><span className="mt-1 block text-lg font-black text-pink-400">{peso(p.price)}</span>
+          </button>)}
+        </div> : <div className="card text-sm text-white/50">The seller has not added products yet.</div>}
+      </section>
+
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-3"><div><h1 className="text-xl font-black tracking-tight sm:text-2xl">{shop.name}</h1><p className={`mt-1 text-xs font-bold ${shop.is_live ? "text-pink-300" : "text-white/45"}`}>{shop.is_live ? "● SELLER IS LIVE NOW" : "SELLER SHOP"}</p></div><button className="btn2 !rounded-full !px-4 !py-2 text-sm" onClick={share}>↗ Share</button></div>
+        <div className="grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/[0.035] py-3 text-center text-[11px] text-white/65"><div>♢ <span className="block mt-1">Verified seller</span></div><div>ϟ <span className="block mt-1">Instant response</span></div><div>⌁ <span className="block mt-1">Shop updates</span></div></div>
+        {selected && <a href={link(selected)} className="group block overflow-hidden rounded-[1.6rem] border border-pink-300/40 bg-gradient-to-br from-pink-950/50 via-violet-950/40 to-black p-4 shadow-xl shadow-purple-950/30 transition hover:border-pink-300/70">
+          <div className="flex items-center justify-between gap-2"><span className="text-xs font-bold uppercase tracking-wider text-pink-200">{selected.badge || (selected.is_featured ? "Featured product" : "Selected product")}</span><span className="rounded-full border border-emerald-300/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-300">{selected.stock > 0 ? "✓ In Stock" : "Sold Out"}</span></div>
+          <div className="mt-3 flex gap-4">{selected.photo_url && <img src={selected.photo_url} alt={selected.name} className="h-28 w-28 shrink-0 rounded-2xl object-cover sm:h-36 sm:w-36" />}
+            <div className="min-w-0 flex-1"><p className="text-xs text-white/50">Code {selected.code}</p><h2 className="mt-1 text-lg font-black">{selected.name}</h2><p className="mt-1 line-clamp-3 text-xs leading-relaxed text-white/65">{selected.description || "Available now from this seller."}</p><p className="mt-2 text-2xl font-black text-pink-400">{peso(selected.price)}</p></div>
+          </div>
+          <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-xs"><span className="text-white/55">{selected.stock > 0 ? `${selected.stock} available` : "Currently unavailable"}</span><span className="font-bold text-pink-200">View details →</span></div>
+        </a>}
+      </section>
+
+      <section className="card space-y-3"><div className="flex items-center justify-between"><h2 className="font-bold">Live chat</h2><span className="text-xs text-emerald-300">● Chat with seller</span></div>
+        <div className="flex max-h-64 flex-col-reverse overflow-y-auto"><div className="space-y-2">{chat.map(m => <p key={m.id} className="break-words text-sm"><b className="text-purple-300">{m.name}</b> <span className="text-white/80">{m.body}</span></p>)}</div></div>
         <form onSubmit={send} className="space-y-2">
           <input className="input" placeholder="Your name" maxLength={30} value={name} onChange={e => setName(e.target.value)} />
-          <div className="flex gap-2"><input className="input" placeholder="Message" maxLength={200} value={body} onChange={e => setBody(e.target.value)} /><button className="btn2" disabled={chatBusy || !name.trim() || !body.trim()}>{chatBusy ? "Sending…" : "Send"}</button></div>
+          <div className="flex gap-2"><input className="input min-w-0" placeholder="Message…" maxLength={200} value={body} onChange={e => setBody(e.target.value)} /><button className="btn2" disabled={chatBusy || !name.trim() || !body.trim()}>{chatBusy ? "Sending…" : "Send"}</button></div>
           {chatError && <p role="alert" className="text-sm text-pink-300">{chatError}</p>}
         </form></section>
     </main>
-    <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md bg-[#0f0a17]/95 p-3">
-      {pin?.stock > 0 ? <a href={link(pin)} className="btn">MINE NOW {peso(pin.price)}</a> : <button className="btn" disabled>{pin ? "Sold out" : "Waiting for pinned item"}</button>}
+    <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-5xl border-t border-white/10 bg-[#0f0a17]/95 p-3 backdrop-blur-xl">
+      {selected?.stock > 0 ? <a href={link(selected)} className="btn mx-auto max-w-3xl">▣ MINE NOW <span className="mx-2 opacity-60">|</span> {peso(selected.price)}　›</a> : <button className="btn mx-auto max-w-3xl" disabled>{selected ? "Sold out" : "Choose a product"}</button>}
     </div>
   </>);
 }
