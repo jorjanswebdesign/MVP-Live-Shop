@@ -45,7 +45,8 @@ export default function Viewer({ slug }: { slug: string }) {
   };
   return (<><Nav />
     <div className="sticky top-0 z-20 aspect-video w-full bg-black">
-      {src ? <iframe src={src} title="Live video" className="h-full w-full" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+      {src?.type === "video" ? <video src={src.src} autoPlay loop muted playsInline className="h-full w-full object-cover" />
+        : src?.type === "iframe" ? <iframe src={src.src} title="Live video" className="h-full w-full" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
         : <p className="grid h-full place-items-center text-white/60">Not live yet</p>}
     </div>
     <main className="space-y-4 p-4 pb-28">
