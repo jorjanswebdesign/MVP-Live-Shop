@@ -85,7 +85,7 @@ create policy "mls videos owner delete" on public.mls_videos for delete to authe
 -- Enforce the five-video quota per client account (shop owner), not just per row/session.
 -- This remains account-scoped even if an account is later allowed to own multiple shops.
 create or replace function public.mls_limit_shop_videos() returns trigger
-language plpgsql security definer set search_path=public as $
+language plpgsql security definer set search_path=public as $mls_limit$
 declare
   v_owner_id uuid;
   v_video_count integer;
@@ -110,7 +110,7 @@ begin
   end if;
 
   return new;
-end $;
+end $mls_limit$;
 drop trigger if exists mls_video_limit on public.mls_videos;
 create trigger mls_video_limit before insert on public.mls_videos
 for each row execute function public.mls_limit_shop_videos();
