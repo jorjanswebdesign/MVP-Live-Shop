@@ -15,8 +15,18 @@ export function embed(url?: string) {
   return null;
 }
 export async function upload(bucket: string, folder: string, file: File) {
-  const path = `${folder}/${crypto.randomUUID()}.${file.name.split(".").pop()}`;
-  const { error } = await supabase.storage.from(bucket).upload(path, file);
+  const allowedBuckets = ["mls-public", "mls-receipts"];
+  const extensions: Record<string, string> = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+  };
+  if (!allowedBuckets.includes(bucket)) throw new Error("Invalid upload destination.");
+  if (!/^[0-9a-f-]{36}$/i.test(folder)) throw new Error("Invalid upload folder.");
+  if (!file || !extensions[file.type]) throw new Error("Choose a JPG, PNG, or WebP image.");
+  if (file.size <= 0 || file.size > 5 * 1024 * 1024) throw new Error("Image must be smaller than 5 MB.");
+  const path = `${folder}/${crypto.randomUUID()}.${extensions[file.type]}`;
+  const { error } = await supabase.storage.from(bucket).upload(path, file, { contentType: file.type, upsert: false });
   if (error) throw error;
   return bucket === "mls-receipts" ? path : supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }

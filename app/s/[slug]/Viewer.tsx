@@ -5,6 +5,7 @@ import { supabase, embed, peso } from "@/lib/supabase";
 export default function Viewer({ slug }: { slug: string }) {
   const [shop, setShop] = useState<any>(), [products, setProducts] = useState<any[]>([]);
   const [chat, setChat] = useState<any[]>([]), [name, setName] = useState(""), [body, setBody] = useState("");
+  const [chatBusy, setChatBusy] = useState(false), [chatError, setChatError] = useState("");
   const load = useCallback(async () => {
     const { data: s } = await supabase.from("mls_shops").select("*").eq("slug", slug).maybeSingle();
     setShop(s); if (!s) return;
@@ -16,7 +17,7 @@ export default function Viewer({ slug }: { slug: string }) {
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
     if (!shop?.id) return;
-    const on = (table: string, filter: string) => ({ event: "*" as const, schema: "mls-public", table, filter });
+    const on = (table: string, filter: string) => ({ event: "*" as const, schema: "public", table, filter });
     const ch = supabase.channel("shop-" + shop.id)
       .on("postgres_changes", on("mls_shops", `id=eq.${shop.id}`), load)
       .on("postgres_changes", on("mls_products", `shop_id=eq.${shop.id}`), load)
@@ -33,9 +34,14 @@ export default function Viewer({ slug }: { slug: string }) {
     try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); alert("Link copied"); } } catch {}
   };
   const send = async (e: React.FormEvent) => {
-    e.preventDefault(); if (!name.trim() || !body.trim()) return;
-    const { error } = await supabase.from("mls_messages").insert({ shop_id: shop.id, name, body });
-    if (!error) setBody("");
+    e.preventDefault();
+    const cleanName = name.trim(), cleanBody = body.trim();
+    if (!cleanName || !cleanBody || chatBusy) return;
+    setChatBusy(true); setChatError("");
+    const { error } = await supabase.from("mls_messages").insert({ shop_id: shop.id, name: cleanName, body: cleanBody });
+    if (error) setChatError("Message could not be sent. Please try again.");
+    else setBody("");
+    setChatBusy(false);
   };
   return (<><Nav />
     <div className="sticky top-0 z-20 aspect-video w-full bg-black">
@@ -54,7 +60,8 @@ export default function Viewer({ slug }: { slug: string }) {
         <div className="flex max-h-64 flex-col-reverse overflow-y-auto"><div>{chat.map(m => <p key={m.id} className="break-words"><b className="text-purple-300">{m.name}</b> {m.body}</p>)}</div></div>
         <form onSubmit={send} className="space-y-2">
           <input className="input" placeholder="Your name" maxLength={30} value={name} onChange={e => setName(e.target.value)} />
-          <div className="flex gap-2"><input className="input" placeholder="Message" maxLength={200} value={body} onChange={e => setBody(e.target.value)} /><button className="btn2">Send</button></div>
+          <div className="flex gap-2"><input className="input" placeholder="Message" maxLength={200} value={body} onChange={e => setBody(e.target.value)} /><button className="btn2" disabled={chatBusy || !name.trim() || !body.trim()}>{chatBusy ? "Sending…" : "Send"}</button></div>
+          {chatError && <p role="alert" className="text-sm text-pink-300">{chatError}</p>}
         </form></section>
     </main>
     <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md bg-[#0f0a17]/95 p-3">
