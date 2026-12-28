@@ -49,3 +49,29 @@ export async function upload(bucket: string, folder: string, file: File) {
   if (error) throw error;
   return bucket === "mls-receipts" ? path : supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }
+
+export async function uploadVideo(folder: string, shopId: string, file: File) {
+  const extensions: Record<string, string> = {
+    "video/mp4": "mp4",
+    "video/webm": "webm",
+    "video/quicktime": "mov",
+  };
+  if (!/^[0-9a-f-]{36}$/i.test(folder) || !/^[0-9a-f-]{36}$/i.test(shopId)) {
+    throw new Error("Invalid upload destination.");
+  }
+  const extension = extensions[file.type];
+  if (!extension) throw new Error("Choose an MP4, WebM, or MOV video.");
+  if (file.size <= 0 || file.size > 100 * 1024 * 1024) {
+    throw new Error("Each video must be 100 MB or smaller.");
+  }
+  const path = `${folder}/${shopId}/${crypto.randomUUID()}.${extension}`;
+  const { error } = await supabase.storage.from("mls-videos").upload(path, file, {
+    contentType: file.type,
+    upsert: false,
+  });
+  if (error) throw error;
+  return {
+    path,
+    url: supabase.storage.from("mls-videos").getPublicUrl(path).data.publicUrl,
+  };
+}
