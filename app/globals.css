@@ -1,8 +1,39 @@
-@tailwind base;@tailwind components;@tailwind utilities;
-body{@apply bg-[#0f0a17] text-white}
-@layer components{
-.btn{@apply block w-full rounded-2xl bg-gradient-to-r from-purple-600 to-pink-500 px-5 py-4 text-center font-bold disabled:opacity-40}
-.btn2{@apply rounded-xl bg-white/10 px-4 py-3 font-semibold}
-.card{@apply rounded-3xl bg-white/5 p-4}
-.input{@apply w-full rounded-xl bg-white/10 px-4 py-3 outline-none focus:ring-2 focus:ring-pink-500}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+html { scroll-behavior: smooth; }
+body {
+  @apply bg-[#0b0712] text-white antialiased;
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(124, 58, 237, .22), transparent 34rem),
+    radial-gradient(ellipse at 92% 18%, rgba(236, 72, 153, .13), transparent 30rem);
+  min-height: 100vh;
+}
+::selection { @apply bg-pink-500/40 text-white; }
+
+@layer components {
+  .btn {
+    @apply relative block w-full overflow-hidden rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-pink-500 px-5 py-4 text-center font-bold text-white shadow-lg shadow-purple-950/40 transition duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:shadow-xl hover:shadow-pink-950/40 active:translate-y-0 active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn::after {
+    content: "";
+    @apply pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/20 transition-all duration-700;
+  }
+  .btn:hover::after { @apply left-[120%]; }
+  .btn2 {
+    @apply rounded-xl border border-white/10 bg-white/[0.07] px-4 py-3 font-semibold text-white/90 shadow-sm backdrop-blur-xl transition duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.13] hover:shadow-lg hover:shadow-purple-950/20 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .card {
+    @apply rounded-3xl border border-white/[0.09] bg-white/[0.055] p-4 shadow-xl shadow-black/10 backdrop-blur-2xl;
+  }
+  .input {
+    @apply w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none transition placeholder:text-white/30 focus:border-pink-400/60 focus:bg-black/30 focus:ring-2 focus:ring-pink-500/20;
+  }
+  .eyebrow { @apply text-[11px] font-bold uppercase tracking-[.22em] text-pink-300; }
+  .section-title { @apply text-xl font-black tracking-tight sm:text-2xl; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
