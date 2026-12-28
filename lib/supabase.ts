@@ -18,5 +18,5 @@ export async function upload(bucket: string, folder: string, file: File) {
   const path = `${folder}/${crypto.randomUUID()}.${file.name.split(".").pop()}`;
   const { error } = await supabase.storage.from(bucket).upload(path, file);
   if (error) throw error;
-  return bucket === "receipts" ? path : supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  return bucket === "mls-receipts" ? path : supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }

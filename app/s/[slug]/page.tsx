@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 type P = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { slug } = await params;
-  const { data: s } = await supabase.from("shops").select("*").eq("slug", slug).maybeSingle();
+  const { data: s } = await supabase.from("mls_shops").select("*").eq("slug", slug).maybeSingle();
   if (!s) return { title: "Shop not found" };
   const title = s.is_live ? `🔴 LIVE: ${s.live_title || s.name}` : s.name;
   const images = s.logo_url ? [s.logo_url] : [];

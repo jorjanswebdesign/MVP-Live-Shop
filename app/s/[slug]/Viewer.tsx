@@ -6,21 +6,21 @@ export default function Viewer({ slug }: { slug: string }) {
   const [shop, setShop] = useState<any>(), [products, setProducts] = useState<any[]>([]);
   const [chat, setChat] = useState<any[]>([]), [name, setName] = useState(""), [body, setBody] = useState("");
   const load = useCallback(async () => {
-    const { data: s } = await supabase.from("shops").select("*").eq("slug", slug).maybeSingle();
+    const { data: s } = await supabase.from("mls_shops").select("*").eq("slug", slug).maybeSingle();
     setShop(s); if (!s) return;
     const [p, m] = await Promise.all([
-      supabase.from("products").select("*").eq("shop_id", s.id).eq("archived", false).order("created_at"),
-      supabase.from("messages").select("*").eq("shop_id", s.id).order("created_at", { ascending: false }).limit(50)]);
+      supabase.from("mls_products").select("*").eq("shop_id", s.id).eq("archived", false).order("created_at"),
+      supabase.from("mls_messages").select("*").eq("shop_id", s.id).order("created_at", { ascending: false }).limit(50)]);
     setProducts(p.data || []); setChat((m.data || []).reverse());
   }, [slug]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
     if (!shop?.id) return;
-    const on = (table: string, filter: string) => ({ event: "*" as const, schema: "public", table, filter });
+    const on = (table: string, filter: string) => ({ event: "*" as const, schema: "mls-public", table, filter });
     const ch = supabase.channel("shop-" + shop.id)
-      .on("postgres_changes", on("shops", `id=eq.${shop.id}`), load)
-      .on("postgres_changes", on("products", `shop_id=eq.${shop.id}`), load)
-      .on("postgres_changes", on("messages", `shop_id=eq.${shop.id}`), load).subscribe();
+      .on("postgres_changes", on("mls_shops", `id=eq.${shop.id}`), load)
+      .on("postgres_changes", on("mls_products", `shop_id=eq.${shop.id}`), load)
+      .on("postgres_changes", on("mls_messages", `shop_id=eq.${shop.id}`), load).subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [shop?.id, load]);
   if (shop === undefined) return <p className="p-4">Loading…</p>;
@@ -34,7 +34,7 @@ export default function Viewer({ slug }: { slug: string }) {
   };
   const send = async (e: React.FormEvent) => {
     e.preventDefault(); if (!name.trim() || !body.trim()) return;
-    const { error } = await supabase.from("messages").insert({ shop_id: shop.id, name, body });
+    const { error } = await supabase.from("mls_messages").insert({ shop_id: shop.id, name, body });
     if (!error) setBody("");
   };
   return (<><Nav />
