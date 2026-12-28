@@ -193,17 +193,28 @@ export default function Dashboard() {
       <button className="btn" onClick={() => !shop.is_live && !embed(shop.live_url) ? setMsg("Choose an uploaded video or paste a valid YouTube, Facebook, or direct video URL.") : patch({ is_live: !shop.is_live, live_url: shop.live_url, live_title: shop.live_title })}>{shop.is_live ? "Stop live" : "Start live"}</button>
     </section>
     <section className="card space-y-4"><div><p className="eyebrow">03 · Catalog</p><h2 className="section-title mt-1">Products</h2><p className="mt-1 text-xs text-white/45">Add, pin, or update the items you sell.</p></div>
-      {products.map(p => <div key={p.id} className="flex items-center gap-2 rounded-2xl border border-white/[0.06] bg-black/15 p-3 transition hover:border-white/15 hover:bg-white/[0.045]">
-        <span className="flex-1">{p.code} {p.name}<br /><small>{peso(p.price)}, {p.stock} left</small></span>
-        <button className="btn2" onClick={() => patch({ pinned_product_id: p.id })}>{shop.pinned_product_id === p.id ? "📌" : "Pin"}</button>
-        <button className="btn2" onClick={() => setEdit(p)}>Edit</button>
-        <button className="btn2" aria-label="Delete" onClick={() => run(supabase.from("mls_products").update({ archived: true }).eq("id", p.id))}>✕</button>
+      {products.map(p => <div key={p.id} className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-black/20 p-3 transition hover:border-pink-300/25 hover:bg-white/[0.045]">
+        {p.photo_url ? <img src={p.photo_url} alt={p.name} className="h-16 w-16 rounded-xl object-cover" /> : <div className="grid h-16 w-16 place-items-center rounded-xl bg-white/5 text-2xl">▧</div>}
+        <span className="min-w-0 flex-1"><b className="block truncate">{p.code} · {p.name}</b><small className="text-white/50">{peso(p.price)} · {p.stock} in stock</small><small className="block truncate text-white/40">{p.badge || (p.is_featured ? "Best seller" : "Standard product")}</small></span>
+        <div className="flex flex-col gap-1">
+          <button className="btn2 !px-3 !py-2 text-xs" onClick={() => patch({ pinned_product_id: p.id })}>{shop.pinned_product_id === p.id ? "📌 Pinned" : "Pin"}</button>
+          <button className="btn2 !px-3 !py-2 text-xs" onClick={() => setEdit(p)}>Edit</button>
+          <button className="btn2 !px-3 !py-2 text-xs" aria-label="Archive product" onClick={() => run(supabase.from("mls_products").update({ archived: true }).eq("id", p.id))}>Archive</button>
+        </div>
       </div>)}
-      {!edit ? <button className="btn" onClick={() => setEdit({ shop_id: shop.id })}>Add product</button> : <div className="space-y-2">
-        {field(edit, setEdit, "code", "Code")}{field(edit, setEdit, "name", "Name")}
-        {field(edit, setEdit, "price", "Price", "number")}{field(edit, setEdit, "stock", "Stock", "number")}
-        <input type="file" accept="image/*" aria-label="Photo" onChange={file("mls-public", u => setEdit((p: any) => ({ ...p, photo_url: u })))} />
-        <button className="btn" onClick={async () => { if (await run(supabase.from("mls_products").upsert(edit))) setEdit(null); }}>Save product</button>
+      {!edit ? <button className="btn" onClick={() => setEdit({ shop_id: shop.id, code: "", name: "", description: "", price: 0, stock: 0, badge: "", is_featured: false, photo_url: "" })}>＋ Add product</button> : <div className="space-y-3 rounded-2xl border border-pink-300/20 bg-black/20 p-4">
+        <div className="flex items-center justify-between"><h3 className="font-bold">{edit.id ? "Edit product" : "New product"}</h3><button className="btn2 !px-3 !py-2 text-xs" onClick={() => setEdit(null)}>Close</button></div>
+        {field(edit, setEdit, "code", "Voucher / product code")}
+        {field(edit, setEdit, "name", "Product name")}
+        <label className="block text-sm text-white/60">Product description<textarea className="input mt-1 min-h-24 text-white" maxLength={500} value={edit.description ?? ""} onChange={e => setEdit((p: any) => ({ ...p, description: e.target.value }))} placeholder="Describe what the customer receives…" /></label>
+        <div className="grid grid-cols-2 gap-3">{field(edit, setEdit, "price", "Price (₱)", "number")}{field(edit, setEdit, "stock", "Available stock", "number")}</div>
+        {field(edit, setEdit, "badge", "Card label (e.g. Best Seller, 3 Hours)")}
+        <label className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3 text-sm"><input type="checkbox" checked={!!edit.is_featured} onChange={e => setEdit((p: any) => ({ ...p, is_featured: e.target.checked }))} /> Feature this product in the storefront</label>
+        <label className="block text-sm text-white/60">Product image (JPG, PNG or WebP, max 5 MB)
+          <input className="mt-2 block w-full text-xs text-white/60 file:mr-3 file:rounded-xl file:border-0 file:bg-violet-500/20 file:px-3 file:py-2 file:text-white" type="file" accept="image/jpeg,image/png,image/webp" onChange={file("mls-public", u => setEdit((p: any) => ({ ...p, photo_url: u })))} />
+        </label>
+        {edit.photo_url && <img src={edit.photo_url} alt="Product preview" className="aspect-video max-h-48 w-full rounded-xl border border-white/10 object-cover" />}
+        <button className="btn" onClick={async () => { const payload = { ...edit, shop_id: shop.id, code: String(edit.code || "").trim(), name: String(edit.name || "").trim(), description: String(edit.description || "").trim(), price: Number(edit.price || 0), stock: Number(edit.stock || 0), badge: String(edit.badge || "").trim(), is_featured: !!edit.is_featured }; if (!payload.code || !payload.name) { setMsg("Enter a product code and name."); return; } if (await run(supabase.from("mls_products").upsert(payload))) setEdit(null); }}>Save product</button>
         <button className="btn2 w-full" onClick={() => setEdit(null)}>Cancel</button>
       </div>}
     </section>
