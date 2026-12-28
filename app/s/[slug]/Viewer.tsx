@@ -96,13 +96,16 @@ export default function Viewer({ slug }: { slug: string }) {
       <section id="products" className="space-y-3">
         <div className="flex items-end justify-between gap-3"><div><p className="eyebrow">Shop the live</p><h2 className="section-title">Products</h2></div><span className="text-xs text-white/45">{products.length} item{products.length === 1 ? "" : "s"}</span></div>
         {products.length ? <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-3">
-          {products.map(p => <button type="button" key={p.id} onClick={() => setSelectedProductId(p.id)} className={`relative w-[68%] max-w-[245px] shrink-0 snap-start overflow-hidden rounded-2xl border bg-white/[0.045] p-2 text-left transition sm:w-[32%] ${selected?.id === p.id ? "border-pink-400/80 shadow-lg shadow-pink-950/30 ring-1 ring-pink-400/30" : "border-white/10 hover:border-white/25"}`}>
+          {products.map(p => <article key={p.id} className={`relative w-[68%] max-w-[245px] shrink-0 snap-start overflow-hidden rounded-2xl border bg-white/[0.045] p-2 text-left transition sm:w-[32%] ${selected?.id === p.id ? "border-pink-400/80 shadow-lg shadow-pink-950/30 ring-1 ring-pink-400/30" : "border-white/10 hover:border-white/25"}`}>
+          <button type="button" onClick={() => setSelectedProductId(p.id)} aria-label={`View ${p.name} details`} className="block w-full text-left">
             <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-gradient-to-br from-violet-950 to-slate-950">{p.photo_url ? <img src={p.photo_url} alt={p.name} className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-3xl text-white/30">▧</div>}
               {(p.badge || p.is_featured) && <span className="absolute left-2 top-2 rounded-full bg-gradient-to-r from-violet-600 to-pink-500 px-2 py-1 text-[10px] font-bold">{p.badge || "Best Seller"}</span>}
               <span className="absolute bottom-2 right-2 rounded-full border border-white/20 bg-black/70 px-2 py-1 text-[10px]">{p.stock > 0 ? `${p.stock} left` : "Sold out"}</span>
             </div>
             <b className="mt-2 block truncate text-sm">{p.name}</b><span className="block truncate text-[11px] text-white/50">{p.code}</span><span className="mt-1 block text-lg font-black text-pink-400">{peso(p.price)}</span>
-          </button>)}
+          </button>
+          <a href={link(p)} aria-label={`Mine ${p.name}`} className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-amber-300/30 bg-gradient-to-r from-yellow-300 to-amber-400 px-3 py-2.5 text-sm font-black text-[#241400] shadow-md shadow-amber-500/15 transition hover:-translate-y-0.5 hover:brightness-110 active:scale-[.98] ${p.stock <= 0 ? "pointer-events-none opacity-40" : ""}">{p.stock > 0 ? "🛒 MINE NOW" : "SOLD OUT"}</a>
+        </article>)}
         </div> : <div className="card text-sm text-white/50">The seller has not added products yet.</div>}
       </section>
 
