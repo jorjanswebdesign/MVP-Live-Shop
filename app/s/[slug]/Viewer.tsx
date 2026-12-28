@@ -104,7 +104,7 @@ export default function Viewer({ slug }: { slug: string }) {
             </div>
             <b className="mt-2 block truncate text-sm">{p.name}</b><span className="block truncate text-[11px] text-white/50">{p.code}</span><span className="mt-1 block text-lg font-black text-pink-400">{peso(p.price)}</span>
           </button>
-          <a href={link(p)} aria-label={`Mine ${p.name}`} className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-amber-300/30 bg-gradient-to-r from-yellow-300 to-amber-400 px-3 py-2.5 text-sm font-black text-[#241400] shadow-md shadow-amber-500/15 transition hover:-translate-y-0.5 hover:brightness-110 active:scale-[.98] ${p.stock <= 0 ? "pointer-events-none opacity-40" : ""}">{p.stock > 0 ? "🛒 MINE NOW" : "SOLD OUT"}</a>
+          <a href={link(p)} aria-label={`Mine ${p.name}`} className={`mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-amber-300/30 bg-gradient-to-r from-yellow-300 to-amber-400 px-3 py-2.5 text-sm font-black text-[#241400] shadow-md shadow-amber-500/15 transition hover:-translate-y-0.5 hover:brightness-110 active:scale-[.98] ${p.stock <= 0 ? "pointer-events-none opacity-40" : ""}`}>{p.stock > 0 ? "🛒 MINE NOW" : "SOLD OUT"}</a>
         </article>)}
         </div> : <div className="card text-sm text-white/50">The seller has not added products yet.</div>}
       </section>
