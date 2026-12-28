@@ -67,7 +67,18 @@ export default function Viewer({ slug }: { slug: string }) {
           {shop.logo_url ? <img src={shop.logo_url} alt="" className="h-11 w-11 rounded-2xl border border-white/15 object-cover" /> : <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 text-xl font-black">L</div>}
           <div className="min-w-0"><p className="truncate text-lg font-black tracking-tight">{shop.name}</p><p className="text-[10px] font-bold uppercase tracking-[.2em] text-pink-300">Live Shop</p></div>
         </div>
-        <button className="btn2 !rounded-full !px-4 !py-2 text-sm" onClick={share}>↗ Share</button>
+        <div className="flex shrink-0 items-center gap-2">
+          <a
+            href={selected ? link(selected) : "#products"}
+            aria-label={selected ? "Open basket and order selected product" : "Browse products"}
+            title="Shopping basket"
+            className="relative grid h-11 w-11 place-items-center rounded-full border border-amber-300/50 bg-gradient-to-br from-yellow-300 via-amber-400 to-orange-400 text-2xl text-[#241400] shadow-lg shadow-amber-500/25 transition duration-200 hover:-translate-y-0.5 hover:scale-105 hover:shadow-amber-400/40 active:scale-95"
+          >
+            <span aria-hidden="true">🛒</span>
+            {selected && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full border-2 border-[#0b0712] bg-pink-500 px-1 text-[10px] font-black text-white">1</span>}
+          </a>
+          <button className="btn2 !rounded-full !px-4 !py-2 text-sm" onClick={share}>↗ Share</button>
+        </div>
       </header>
 
       <section className="overflow-hidden rounded-[1.8rem] border border-violet-300/25 bg-gradient-to-br from-violet-950/70 via-black to-pink-950/50 shadow-2xl shadow-purple-950/40">
@@ -82,7 +93,7 @@ export default function Viewer({ slug }: { slug: string }) {
         <div className="border-t border-white/10 bg-[#100b18]/95 px-3 py-3">{src?.type === "video" && !audioEnabled ? <button type="button" onClick={() => { setAudioEnabled(true); void videoRef.current?.play(); }} className="w-full rounded-xl border border-pink-300/30 bg-gradient-to-r from-violet-500/30 to-pink-500/30 px-4 py-3 text-sm font-bold text-white shadow-lg transition hover:brightness-110">🔊 Enable audio</button> : <p className="text-center text-xs text-white/50">Watch the seller’s live showcase</p>}</div>
       </section>
 
-      <section className="space-y-3">
+      <section id="products" className="space-y-3">
         <div className="flex items-end justify-between gap-3"><div><p className="eyebrow">Shop the live</p><h2 className="section-title">Products</h2></div><span className="text-xs text-white/45">{products.length} item{products.length === 1 ? "" : "s"}</span></div>
         {products.length ? <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-3">
           {products.map(p => <button type="button" key={p.id} onClick={() => setSelectedProductId(p.id)} className={`relative w-[68%] max-w-[245px] shrink-0 snap-start overflow-hidden rounded-2xl border bg-white/[0.045] p-2 text-left transition sm:w-[32%] ${selected?.id === p.id ? "border-pink-400/80 shadow-lg shadow-pink-950/30 ring-1 ring-pink-400/30" : "border-white/10 hover:border-white/25"}`}>
@@ -115,8 +126,16 @@ export default function Viewer({ slug }: { slug: string }) {
           {chatError && <p role="alert" className="text-sm text-pink-300">{chatError}</p>}
         </form></section>
     </main>
-    <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-5xl border-t border-white/10 bg-[#0f0a17]/95 p-3 backdrop-blur-xl">
-      {selected?.stock > 0 ? <a href={link(selected)} className="btn mx-auto max-w-3xl">▣ MINE NOW <span className="mx-2 opacity-60">|</span> {peso(selected.price)}　›</a> : <button className="btn mx-auto max-w-3xl" disabled>{selected ? "Sold out" : "Choose a product"}</button>}
+    <div className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-5xl items-center gap-2 border-t border-white/10 bg-[#0f0a17]/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl">
+      <a
+        href={selected ? link(selected) : "#products"}
+        aria-label="Open shopping basket"
+        className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-amber-300/50 bg-gradient-to-br from-yellow-300 via-amber-400 to-orange-400 text-3xl text-[#241400] shadow-lg shadow-amber-500/25 transition hover:-translate-y-0.5 hover:brightness-110 active:scale-95"
+      >
+        <span aria-hidden="true">🛒</span>
+        {selected && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full border-2 border-[#0b0712] bg-pink-500 px-1 text-[10px] font-black text-white">1</span>}
+      </a>
+      {selected?.stock > 0 ? <a href={link(selected)} className="btn flex-1 !py-4">▣ MINE NOW <span className="mx-2 opacity-60">|</span> {peso(selected.price)}　›</a> : <button className="btn flex-1 !py-4" disabled>{selected ? "Sold out" : "Choose a product"}</button>}
     </div>
   </>);
 }
