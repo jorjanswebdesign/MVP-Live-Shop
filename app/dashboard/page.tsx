@@ -10,10 +10,11 @@ export default function Dashboard() {
     const { data: s } = await supabase.from("mls_shops").select("*").eq("owner_id", id).maybeSingle();
     setShop(s || { owner_id: id, name: "", slug: "", live_title: "" });
     if (!s) return;
-    const [p, o] = await Promise.all([
+    const [p, o, v] = await Promise.all([
       supabase.from("mls_products").select("*").eq("shop_id", s.id).eq("archived", false).order("created_at"),
-      supabase.from("mls_orders").select("*, mls_products(code,name)").eq("shop_id", s.id).order("created_at", { ascending: false })]);
-    setProducts(p.data || []); setOrders(o.data || []);
+      supabase.from("mls_orders").select("*, mls_products(code,name)").eq("shop_id", s.id).order("created_at", { ascending: false }),
+      supabase.from("mls_videos").select("*").eq("shop_id", s.id).order("created_at", { ascending: false })]);
+    setProducts(p.data || []); setOrders(o.data || []); setVideos(v.data || []);
   }, []);
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((e, session) => {
