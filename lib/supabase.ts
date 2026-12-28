@@ -61,8 +61,8 @@ export async function uploadVideo(folder: string, shopId: string, file: File) {
   }
   const extension = extensions[file.type];
   if (!extension) throw new Error("Choose an MP4, WebM, or MOV video.");
-  if (file.size <= 0 || file.size > 100 * 1024 * 1024) {
-    throw new Error("Each video must be 100 MB or smaller.");
+  if (file.size <= 0 || file.size > 50 * 1024 * 1024) {
+    throw new Error("Each video must be 50 MB or smaller.");
   }
   const path = `${folder}/${shopId}/${crypto.randomUUID()}.${extension}`;
   const { error } = await supabase.storage.from("mls-videos").upload(path, file, {
