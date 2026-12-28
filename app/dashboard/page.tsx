@@ -1,10 +1,10 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Nav from "@/components/Nav";
-import { supabase, upload, peso, embed } from "@/lib/supabase";
+import { supabase, upload, uploadVideo, peso, embed } from "@/lib/supabase";
 export default function Dashboard() {
   const [uid, setUid] = useState(""), [shop, setShop] = useState<any>(null);
-  const [products, setProducts] = useState<any[]>([]), [orders, setOrders] = useState<any[]>([]);
+  const [products, setProducts] = useState<any[]>([]), [orders, setOrders] = useState<any[]>([]), [videos, setVideos] = useState<any[]>([]);\n  const [videoBusy, setVideoBusy] = useState(false);
   const [edit, setEdit] = useState<any>(null), [msg, setMsg] = useState("");
   const load = useCallback(async (id: string) => {
     const { data: s } = await supabase.from("mls_shops").select("*").eq("owner_id", id).maybeSingle();
@@ -31,6 +31,52 @@ export default function Dashboard() {
   const file = (bucket: string, set: (url: string) => void) => async (e: any) => {
     const f = e.target.files[0]; if (!f) return;
     try { set(await upload(bucket, uid, f) as string); setMsg("Uploaded. Tap Save."); } catch (x: any) { setMsg(x.message); }
+  };
+  const addVideo = async (e: any) => {
+    const file = e.target.files?.[0] as File | undefined;
+    e.target.value = "";
+    if (!file || !shop?.id || videoBusy) return;
+    if (videos.length >= 5) { setMsg("You can store up to 5 videos per shop. Delete one before adding another."); return; }
+    const mime = ["video/mp4", "video/webm", "video/quicktime"];
+    if (!mime.includes(file.type)) { setMsg("Choose an MP4, WebM, or MOV video."); return; }
+    if (file.size > 100 * 1024 * 1024) { setMsg("Each video must be 100 MB or smaller."); return; }
+    setVideoBusy(true); setMsg("Checking video duration…");
+    try {
+      const objectUrl = URL.createObjectURL(file);
+      const duration = await new Promise<number>((resolve, reject) => {
+        const media = document.createElement("video");
+        media.preload = "metadata";
+        media.onloadedmetadata = () => { const d = media.duration; URL.revokeObjectURL(objectUrl); resolve(d); };
+        media.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error("Could not read this video file.")); };
+        media.src = objectUrl;
+      });
+      if (!Number.isFinite(duration) || duration <= 0 || duration > 600) throw new Error("Video must be 10 minutes or shorter.");
+      setMsg("Uploading video…");
+      const stored = await uploadVideo(uid, shop.id, file);
+      const { error } = await supabase.from("mls_videos").insert({
+        shop_id: shop.id, title: file.name.replace(/\\.[^.]+$/, "").slice(0, 100),
+        storage_path: stored.path, public_url: stored.url, duration_seconds: Math.round(duration),
+      });
+      if (error) {
+        await supabase.storage.from("mls-videos").remove([stored.path]);
+        throw error;
+      }
+      await load(uid);
+      setMsg("Video uploaded. Choose “Use this video” to put it on your public live page.");
+    } catch (err: any) {
+      setMsg(err?.message || "Video upload failed.");
+    } finally { setVideoBusy(false); }
+  };
+  const deleteVideo = async (video: any) => {
+    if (shop.live_url === video.public_url) {
+      setMsg("Stop your live or choose another video before deleting the video currently on air.");
+      return;
+    }
+    const { error: storageError } = await supabase.storage.from("mls-videos").remove([video.storage_path]);
+    if (storageError) { setMsg(storageError.message); return; }
+    const { error } = await supabase.from("mls_videos").delete().eq("id", video.id);
+    setMsg(error ? error.message : "Video deleted.");
+    if (!error) await load(uid);
   };
   const field = (obj: any, set: any, key: string, label: string, type = "text") =>
     <label className="block text-sm text-white/60">{label}<input className="input mt-1 text-white" type={type} value={obj[key] ?? ""} onChange={e => set({ ...obj, [key]: e.target.value })} /></label>;
@@ -84,9 +130,22 @@ export default function Dashboard() {
     {shop.id && <>
     <section className="card space-y-4"><div><p className="eyebrow">02 · Broadcast</p><h2 className="section-title mt-1">Live video</h2></div>
       {field(shop, setShop, "live_title", "Live title")}
-      {field(shop, setShop, "live_url", "YouTube / Facebook Live URL or direct video link (MP4)")}
-      <p className="text-xs leading-relaxed text-white/50">Paste a YouTube or Facebook Live URL, or a direct video file link (MP4, WebM, or MOV). Hosted videos play muted and loop while your live is on.</p>
-      <button className="btn" onClick={() => !shop.is_live && !embed(shop.live_url) ? setMsg("Paste a valid YouTube, Facebook, or direct video URL.") : patch({ is_live: !shop.is_live, live_url: shop.live_url, live_title: shop.live_title })}>{shop.is_live ? "Stop live" : "Start live"}</button>
+      {field(shop, setShop, "live_url", "YouTube / Facebook Live URL or direct video link")}
+      <p className="text-xs leading-relaxed text-white/50">Use a hosted YouTube/Facebook Live link or a direct video URL. Uploaded videos play muted and loop while your live is on.</p>
+      <div className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.035] p-3">
+        <div className="flex items-center justify-between gap-2"><div><h3 className="font-bold">Your uploaded videos</h3><p className="text-xs text-white/45">{videos.length} of 5 videos · Up to 10 minutes each</p></div><span className="text-xs text-white/45">100 MB max each</span></div>
+        <label className="btn2 block cursor-pointer text-center">
+          {videoBusy ? "Uploading…" : "＋ Upload video"}
+          <input className="sr-only" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" disabled={videoBusy || videos.length >= 5} onChange={addVideo} />
+        </label>
+        {videos.map((v: any) => <div key={v.id} className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-black/20 p-3">
+          <span className="min-w-0 flex-1"><b className="block truncate text-sm">{v.title}</b><small className="text-white/45">{Math.floor(v.duration_seconds / 60)}:{String(v.duration_seconds % 60).padStart(2, "0")} min:sec {shop.live_url === v.public_url ? "· Currently selected" : ""}</small></span>
+          <button type="button" className="btn2" onClick={() => setShop((s: any) => ({ ...s, live_url: v.public_url }))}>Use this video</button>
+          <button type="button" className="btn2" aria-label="Delete video" onClick={() => deleteVideo(v)}>✕</button>
+        </div>)}
+        {videos.length >= 5 && <p className="text-xs text-amber-200/80">Video limit reached. Delete a video to upload another.</p>}
+      </div>
+      <button className="btn" onClick={() => !shop.is_live && !embed(shop.live_url) ? setMsg("Choose an uploaded video or paste a valid YouTube, Facebook, or direct video URL.") : patch({ is_live: !shop.is_live, live_url: shop.live_url, live_title: shop.live_title })}>{shop.is_live ? "Stop live" : "Start live"}</button>
     </section>
     <section className="card space-y-4"><div><p className="eyebrow">03 · Catalog</p><h2 className="section-title mt-1">Products</h2><p className="mt-1 text-xs text-white/45">Add, pin, or update the items you sell.</p></div>
       {products.map(p => <div key={p.id} className="flex items-center gap-2 rounded-2xl border border-white/[0.06] bg-black/15 p-3 transition hover:border-white/15 hover:bg-white/[0.045]">
