@@ -33,11 +33,11 @@ export default function Nav() {
     : [["Home", "/"], ["How it works", "/#how-it-works"], ["Log in", "/login"]];
 
   return (
-    <header className="relative z-20 flex items-center justify-between p-4">
-      <a href="/" className="text-lg font-black tracking-tight">Live Shop</a>
-      <button aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)} className="btn2 transition hover:bg-white/15">☰</button>
+    <header className="sticky top-0 z-40 flex items-center justify-between border-b border-white/[0.06] bg-[#0b0712]/75 px-4 py-3 backdrop-blur-2xl">
+      <a href="/" className="group flex items-center gap-2 text-lg font-black tracking-tight"><span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-pink-500 text-sm shadow-lg shadow-purple-950/40 transition duration-300 group-hover:rotate-6 group-hover:scale-105">L</span><span>Live <span className="text-pink-300">Shop</span></span></a>
+      <button aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)} className="btn2 border-white/10 bg-white/[0.06] transition hover:rotate-3 hover:bg-white/15">☰</button>
       {open && (
-        <nav aria-label="Main navigation" className="absolute right-4 top-16 z-50 w-48 rounded-2xl border border-white/10 bg-[#221735] p-2 shadow-xl">
+        <nav aria-label="Main navigation" className="absolute right-4 top-14 z-50 w-52 rounded-2xl border border-white/10 bg-[#171020]/95 p-2 shadow-2xl shadow-black/40 backdrop-blur-2xl">
           {links.map(([label, href]) => (
             <a key={href} href={href} onClick={() => setOpen(false)} className="block rounded-xl p-3 text-sm font-semibold transition hover:bg-white/10 hover:text-pink-200">{label}</a>
           ))}
