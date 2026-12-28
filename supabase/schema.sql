@@ -96,8 +96,8 @@ create trigger mls_video_limit before insert on public.mls_videos
 for each row execute function public.mls_limit_shop_videos();
 
 insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
-values ('mls-videos','mls-videos',true,104857600,'{video/mp4,video/webm,video/quicktime}')
-on conflict (id) do update set public=true, file_size_limit=104857600,
+values ('mls-videos','mls-videos',true,52428800,'{video/mp4,video/webm,video/quicktime}')
+on conflict (id) do update set public=true, file_size_limit=52428800,
   allowed_mime_types='{video/mp4,video/webm,video/quicktime}';
 drop policy if exists "mls video owner upload" on storage.objects;
 create policy "mls video owner upload" on storage.objects for insert to authenticated
