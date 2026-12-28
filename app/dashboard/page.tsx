@@ -4,7 +4,8 @@ import Nav from "@/components/Nav";
 import { supabase, upload, uploadVideo, peso, embed } from "@/lib/supabase";
 export default function Dashboard() {
   const [uid, setUid] = useState(""), [shop, setShop] = useState<any>(null);
-  const [products, setProducts] = useState<any[]>([]), [orders, setOrders] = useState<any[]>([]), [videos, setVideos] = useState<any[]>([]);\n  const [videoBusy, setVideoBusy] = useState(false);
+  const [products, setProducts] = useState<any[]>([]), [orders, setOrders] = useState<any[]>([]), [videos, setVideos] = useState<any[]>([]);
+  const [videoBusy, setVideoBusy] = useState(false);
   const [edit, setEdit] = useState<any>(null), [msg, setMsg] = useState("");
   const load = useCallback(async (id: string) => {
     const { data: s } = await supabase.from("mls_shops").select("*").eq("owner_id", id).maybeSingle();
