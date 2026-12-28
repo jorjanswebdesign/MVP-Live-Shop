@@ -1,9 +1,16 @@
 # MVP Live Shop
 
 1. Create a Supabase project. Run `supabase/schema.sql` in the SQL Editor.
-2. Google login: Authentication > Providers > Google (add the OAuth client ID and secret). Under URL Configuration, add `http://localhost:3000/dashboard` and your Vercel `/dashboard` URL.
-3. `cp .env.example .env.local`, fill it in, then `npm install && npm run dev`.
-4. Push to GitHub, import into Vercel, add the same env vars (set NEXT_PUBLIC_SITE_URL to your domain).
+2. Google login: Authentication > Providers > Google (add the OAuth client ID and secret). Under URL Configuration, add `http://localhost:3000/**` and `https://mvp-live-shop.vercel.app/**` (or your own production domain wildcard).
+3. Run `supabase/customer-accounts.sql` after `schema.sql` to enable buyer accounts, profiles, avatar uploads and customer order history.
+4. `cp .env.example .env.local`, fill it in, then `npm install && npm run dev`.
+5. Push to GitHub, import into Vercel, add the same env vars (set NEXT_PUBLIC_SITE_URL to your domain).
+
+## Customer accounts
+- Customer sign-in: `/customer/login` (Google OAuth).
+- Customer dashboard: `/customer` (profile editing, profile photo upload and order history).
+- Product cards include a `MINE NOW` action. Checkout requires a signed-in customer and stores the customer ID with the order.
+- Run `supabase/customer-accounts.sql` in Supabase SQL Editor before enabling customer checkout. Existing seller sign-in and `/dashboard` remain separate.
 
 ## Before real customers
 - Orders, chat and receipt uploads are open to anyone. Add CAPTCHA and rate limits; fake orders can reserve all stock until you cancel them.
