@@ -29,8 +29,8 @@ export default function Nav() {
   };
 
   const links = signedIn
-    ? [["Home", "/"], ["How it works", "/#how-it-works"], ["My shop", "/dashboard"]]
-    : [["Home", "/"], ["How it works", "/#how-it-works"], ["Log in", "/login"]];
+    ? [["Home", "/"], ["How it works", "/#how-it-works"], ["My shop", "/dashboard"], ["Customer account", "/customer"]]
+    : [["Home", "/"], ["How it works", "/#how-it-works"], ["Customer sign in", "/customer/login"], ["Seller log in", "/login"]];
 
   return (
     <header className="sticky top-0 z-40 flex items-center justify-between border-b border-white/[0.06] bg-[#0b0712]/75 px-4 py-3 backdrop-blur-2xl">
