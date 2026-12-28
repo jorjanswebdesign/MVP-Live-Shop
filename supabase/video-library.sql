@@ -1,5 +1,5 @@
 -- Run this migration in Supabase SQL Editor. Safe to rerun.
--- Adds a public read-only gallery for videos belonging to a shop.
+-- Adds a private seller video library. Public shops only play the seller-selected live_url.
 create table if not exists public.mls_videos (
   id uuid primary key default gen_random_uuid(),
   shop_id uuid not null references public.mls_shops(id) on delete cascade,
@@ -15,9 +15,8 @@ alter table public.mls_videos enable row level security;
 drop policy if exists "mls videos owner read" on public.mls_videos;
 create policy "mls videos owner read" on public.mls_videos for select to authenticated
   using (exists (select 1 from public.mls_shops s where s.id=shop_id and s.owner_id=auth.uid()));
+-- Remove the old public gallery policy if it exists; only the shop owner may list library videos.
 drop policy if exists "mls videos public gallery read" on public.mls_videos;
-create policy "mls videos public gallery read" on public.mls_videos for select to anon, authenticated
-  using (exists (select 1 from public.mls_shops s where s.id=shop_id));
 drop policy if exists "mls videos owner insert" on public.mls_videos;
 create policy "mls videos owner insert" on public.mls_videos for insert to authenticated
   with check (exists (select 1 from public.mls_shops s where s.id=shop_id and s.owner_id=auth.uid()));
