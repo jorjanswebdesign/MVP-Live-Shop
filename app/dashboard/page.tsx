@@ -56,8 +56,9 @@ export default function Dashboard() {
     {shop.id && <>
     <section className="card space-y-3"><h2 className="font-bold">Live {shop.is_live && "🔴"}</h2>
       {field(shop, setShop, "live_title", "Live title")}
-      {field(shop, setShop, "live_url", "YouTube or Facebook live URL")}
-      <button className="btn" onClick={() => !shop.is_live && !embed(shop.live_url) ? setMsg("Paste a YouTube or Facebook video URL.") : patch({ is_live: !shop.is_live, live_url: shop.live_url, live_title: shop.live_title })}>{shop.is_live ? "Stop live" : "Start live"}</button>
+      {field(shop, setShop, "live_url", "YouTube / Facebook Live URL or direct video link (MP4)")}
+      <p className="text-xs leading-relaxed text-white/50">Paste a YouTube or Facebook Live URL, or a direct video file link (MP4, WebM, or MOV). Hosted videos play muted and loop while your live is on.</p>
+      <button className="btn" onClick={() => !shop.is_live && !embed(shop.live_url) ? setMsg("Paste a valid YouTube, Facebook, or direct video URL.") : patch({ is_live: !shop.is_live, live_url: shop.live_url, live_title: shop.live_title })}>{shop.is_live ? "Stop live" : "Start live"}</button>
     </section>
     <section className="card space-y-3"><h2 className="font-bold">Products</h2>
       {products.map(p => <div key={p.id} className="flex items-center gap-2">
